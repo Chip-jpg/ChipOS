@@ -10,9 +10,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import app.chipos.launcher.data.Strings
 import app.chipos.launcher.data.AppEntry
 import app.chipos.launcher.data.DockStore
 import app.chipos.launcher.data.HiddenApps
+import app.chipos.launcher.data.RecentApps
 import app.chipos.launcher.data.SystemActions
 
 /**
@@ -43,6 +45,16 @@ internal fun AppOptionsDialog(entry: AppEntry, onDismiss: () -> Unit) {
             },
             modifier = Modifier.focusRequester(first),
         )
+        if (entry.packageName in RecentApps.recent && DockStore.position(entry.packageName) < 0) {
+            OptionRow(
+                title = "Remove from Recent",
+                subtitle = "It comes back the next time you open it",
+                onClick = {
+                    RecentApps.remove(entry.packageName)
+                    onDismiss()
+                },
+            )
+        }
         OptionRow(
             title = "App info",
             subtitle = "Storage, permissions, force stop",
@@ -56,7 +68,7 @@ internal fun AppOptionsDialog(entry: AppEntry, onDismiss: () -> Unit) {
                         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 } catch (e: Exception) {
-                    Toast.makeText(context, "App info isn't available on this device", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, Strings.t("App info isn't available on this device"), Toast.LENGTH_SHORT).show()
                 }
             },
         )
@@ -71,7 +83,7 @@ internal fun AppOptionsDialog(entry: AppEntry, onDismiss: () -> Unit) {
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                         )
                     } catch (e: Exception) {
-                        Toast.makeText(context, "Couldn't start the uninstaller", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, Strings.t("Couldn't start the uninstaller"), Toast.LENGTH_SHORT).show()
                     }
                 },
             )
