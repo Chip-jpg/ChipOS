@@ -2,12 +2,16 @@
 
 package app.chipos.launcher.data
 
+import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.content.Context
 
 /** Bluetooth control through the classic BluetoothAdapter API (fine on Android 9). */
+// BLUETOOTH_SCAN/CONNECT only exist for apps targeting API 31+; this one targets 28, where the
+// BLUETOOTH and BLUETOOTH_ADMIN permissions in the manifest cover these calls.
+@SuppressLint("MissingPermission")
 object BluetoothTools {
 
     fun adapter(context: Context): BluetoothAdapter? =

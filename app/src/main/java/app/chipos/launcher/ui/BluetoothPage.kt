@@ -3,6 +3,7 @@
 package app.chipos.launcher.ui
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
@@ -26,6 +27,9 @@ import app.chipos.launcher.data.Strings
 import app.chipos.launcher.data.BluetoothTools
 
 /** Bluetooth: turn it on or off, pair new devices, and forget paired ones. */
+// BLUETOOTH_SCAN/CONNECT only exist for apps targeting API 31+; this one targets 28, where the
+// BLUETOOTH and BLUETOOTH_ADMIN permissions in the manifest cover these calls.
+@SuppressLint("MissingPermission")
 @Composable
 internal fun BluetoothPage() {
     val context = LocalContext.current
