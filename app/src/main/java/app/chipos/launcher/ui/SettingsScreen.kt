@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.DisposableEffect
+import app.chipos.launcher.data.SetupScripts
 import app.chipos.launcher.data.Strings
 import app.chipos.launcher.data.BackState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -146,12 +147,12 @@ private fun MainPage(apps: List<AppEntry>, onOpen: (SettingsPage) -> Unit) {
                 subtitle = if (canChangeSpeed) {
                     "Shorter animations make the whole device feel quicker"
                 } else {
-                    "One-time setup needed: run scripts\\android-tv-permissions.bat on your PC"
+                    "One-time setup needed: run scripts\\${SetupScripts.animationSpeed} on your PC"
                 },
                 value = AnimationSpeed.label(animationScale),
                 onClick = {
                     if (!canChangeSpeed) {
-                        Toast.makeText(context, Strings.t("Run scripts\\android-tv-permissions.bat first"), Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, Strings.t("Run scripts\\${SetupScripts.animationSpeed} first"), Toast.LENGTH_LONG).show()
                     } else {
                         val next = AnimationSpeed.next(animationScale)
                         if (AnimationSpeed.set(context, next)) animationScale = next
@@ -167,7 +168,7 @@ private fun MainPage(apps: List<AppEntry>, onOpen: (SettingsPage) -> Unit) {
                 subtitle = if (nowPlayingReady) {
                     "Shows music above the dock. $nowPlayingStatus"
                 } else {
-                    "One-time setup needed: run scripts\\android-tv-permissions.bat on your PC"
+                    "One-time setup needed: run scripts\\${SetupScripts.nowPlaying} on your PC"
                 },
                 toggle = ChipPrefs.showNowPlaying,
                 onClick = { ChipPrefs.toggleNowPlaying() },

@@ -50,6 +50,10 @@ object Strings {
         Rule(Regex("^(.*) isn't available on this device$")) {
             "${t(it.groupValues[1])} non è disponibile su questo dispositivo"
         },
+        Rule(Regex("^One-time setup needed: run scripts\\\\(.*) on your PC$")) {
+            "Configurazione una tantum necessaria: esegui scripts\\${it.groupValues[1]} sul PC"
+        },
+        Rule(Regex("^Run scripts\\\\(.*) first$")) { "Esegui prima scripts\\${it.groupValues[1]}" },
         Rule(Regex("^version (.*)$")) { "versione ${it.groupValues[1]}" },
         Rule(Regex("^ready \\((.*)\\)$")) { "pronto (${it.groupValues[1]})" },
         Rule(Regex("^([\\d.,]+ ?[KMGT]?i?B) of ([\\d.,]+ ?[KMGT]?i?B)$")) {
@@ -156,6 +160,7 @@ object Strings {
         "connected" to "connesso",
         "on" to "attivi",
         "OFF (run android-tv-permissions.bat)" to "DISATTIVATI (esegui android-tv-permissions.bat)",
+        "OFF" to "DISATTIVATI",
 
         // All apps and app options
         "All apps" to "Tutte le app",
@@ -254,14 +259,11 @@ object Strings {
         "Nothing to close" to "Niente da chiudere",
         "Now playing card" to "Scheda In riproduzione",
         "Off shows a name only under the selected app" to "Se disattivato mostra il nome solo sotto l'app selezionata",
-        "One-time setup needed: run scripts\\android-tv-permissions.bat on your PC" to
-            "Configurazione una tantum necessaria: esegui scripts\\android-tv-permissions.bat sul PC",
         "Open the full system Settings app" to "Apri l'app Impostazioni di sistema completa",
         "Open, inspect and uninstall apps" to "Apri, ispeziona e disinstalla le app",
         "Performance" to "Prestazioni",
         "Recent apps row" to "Riga delle app recenti",
         "Reset" to "Ripristina",
-        "Run scripts\\android-tv-permissions.bat first" to "Esegui prima scripts\\android-tv-permissions.bat",
         "Shorter animations make the whole device feel quicker" to "Animazioni più brevi rendono tutto più reattivo",
         "Shown under the date. Uses open-meteo.com; needs internet" to
             "Mostrato sotto la data. Usa open-meteo.com; richiede Internet",

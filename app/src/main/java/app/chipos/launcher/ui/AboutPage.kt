@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import app.chipos.launcher.data.SetupScripts
 import app.chipos.launcher.data.SystemActions
 import app.chipos.launcher.data.SystemShortcut
 import app.chipos.launcher.data.NowPlaying
@@ -53,7 +54,12 @@ internal fun AboutPage() {
     }
     val extra = listOf(
         "Glass backdrop" to (GlassBackdrop.image?.let { "ready (${it.width}x${it.height})" } ?: "NOT built"),
-        "System sounds" to if (soundsOn) "on" else "OFF (run android-tv-permissions.bat)",
+        "System sounds" to when {
+            soundsOn -> "on"
+            // No Fire TV script turns these on.
+            SetupScripts.isFireTv -> "OFF"
+            else -> "OFF (run android-tv-permissions.bat)"
+        },
         "Now playing" to if (NowPlaying.isRegistered) "connected" else "not connected",
     )
     val rows = facts + extra
