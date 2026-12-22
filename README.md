@@ -1,14 +1,15 @@
 # ChipOS
 
-A fast, minimal, tvOS-inspired home screen (launcher) for Amazon Fire TV sticks.
+A fast, minimal, tvOS-inspired home screen (launcher) for Amazon Fire TV sticks and Android TV 10.
 
 Fire OS's stock home screen is slow on older sticks and full of promotions. ChipOS replaces it with
-a clean dock of your favourite apps over slowly rotating wallpapers, plus a music player, weather,
+a clean dock of your favourite apps over a wallpaper, plus a music player, weather,
 a custom settings screen and an ambient clock. It is a launcher *app*, not an operating system:
 Fire OS stays underneath, and everything ChipOS does is reversible.
 
 > **Status: alpha.** Developed and used on one 3rd-generation Fire TV Stick (Fire OS 7.7.1.2).
-> Expect rough edges. Please open issues. See [Known limitations](#known-limitations), especially
+> Android TV 10 (Sony Bravia) support is newer and not in the v0.1.0 release, which is for Fire TV
+> only: build from source to try it. Expect rough edges. Please open issues. See [Known limitations](#known-limitations), especially
 > the one about the Home button.
 
 <p align="center">
@@ -21,7 +22,9 @@ Fire OS stays underneath, and everything ChipOS does is reversible.
   <img src="docs/screenshots/1-player.jpg" width="49%" alt="Full-size music player">
 </p>
 
-## Read this first: the Home button
+## Read this first: the Home button (Fire TV)
+
+For Android TV see [Install on Android TV](#install-on-android-tv-sony-bravia).
 
 Fire OS **always** opens Amazon's launcher when you press Home, and on current Fire OS 7 versions it
 cannot be disabled, hidden, removed or replaced as the default without root. (`pm disable-user`,
@@ -39,15 +42,16 @@ from the app list when you want it.
 - **Dock** of up to 7 apps (defaults: DAZN, Spotify, YouTube, Netflix, Prime Video, ESPN; apps that
   are not installed are hidden). Add, remove and reorder by holding Select on any app.
 - **All apps** grid with search, and **hide apps** you never use.
-- **Recent apps** row above the dock.
+- **Recent apps** row above the dock; hold Select on a recent app to remove it.
 - **Music player** for Spotify and other audio apps: cover art, progress, previous/play/next,
-  and a full-size player when you press the cover.
+  and a full-size player when you press the cover. The card goes away after 2 minutes paused.
 - **Weather** next to the clock (type a city once).
 - **Ambient screen:** after a chosen idle time, only the wallpaper and one big clock.
-- **Own wallpapers:** use your photos instead of, or as well as, the bundled ones.
+- **Own wallpapers:** use your photos instead of, or as well as, the bundled one.
+- **English or Italian** (Settings > Language), and optional **navigation sounds** (Settings > Sound).
 - **Settings screen** replacing most of Fire OS Settings: Wi-Fi, Bluetooth, Sound, Apps (uninstall),
-  About, animation speed, and Home screen options. Things only Fire OS can change (display modes,
-  updates, factory reset, accounts) open the matching Fire OS page.
+  About, animation speed, and Home screen options. Things only the system can change (display modes,
+  updates, factory reset, accounts) open the matching system page.
 - **Free memory** button that closes background apps (not ones playing music).
 - Frosted "liquid glass" look, D-pad friendly focus, bundled Inter font, no ads, no analytics.
 - Light on memory: one wallpaper decoded at screen size, icons loaded on demand, timers paused
@@ -55,9 +59,12 @@ from the app list when you want it.
 
 ## Requirements
 
-- A Fire TV stick running Fire OS 7 (Android 9, API 28). Developed on the 3rd generation Fire TV
-  Stick. Fire OS 5/6 sticks and Android 10+ devices are not supported (the Wi-Fi and Bluetooth
-  settings pages use Android 9 APIs that newer Android versions removed).
+- A Fire TV stick running Fire OS 7 (Android 9, API 28; developed on the 3rd generation Fire TV
+  Stick), or an Android TV running Android 10 (aimed at Sony Bravia). Fire OS 5/6 and Android 11 or
+  later are not supported or tested.
+- On Android 10 the Wi-Fi and Bluetooth settings pages use older APIs that Android still allows for
+  apps targeting API 28, as ChipOS does. TV makers can differ, so use the TV's own settings if a
+  page does not work. Wi-Fi and Bluetooth scans also need Location turned on in the TV settings.
 - A computer on the same Wi-Fi network to install the app.
 - [Android Studio](https://developer.android.com/studio) or just a JDK 17+ to build, and
   [`adb`](https://developer.android.com/tools/releases/platform-tools).
@@ -108,6 +115,38 @@ stick finishes booting; Fire OS may or may not allow that on your version.
 
 To uninstall completely: `adb uninstall app.chipos.launcher`.
 
+## Install on Android TV (Sony Bravia)
+
+Turn on Developer options and debugging on the TV (menu names differ between models), note its IP
+address, then:
+
+```
+adb connect <TV-IP>:5555
+scripts\install-android-tv.bat
+```
+
+This installs the APK, grants location and secure settings, enables the music listener, turns on
+the TV's system sounds, compiles the app for speed and starts it. The TV's own home screen stays
+enabled. `scripts\android-tv-permissions.bat` repeats the permission steps.
+
+Once ChipOS works for you, the Home button can be pointed at it:
+
+```
+scripts\android-tv-set-home.bat
+```
+
+This disables the TV's home screen (`com.google.android.tvlauncher`) for your user; nothing is
+deleted, and it does nothing if that package is absent. **Undo with
+`scripts\android-tv-restore-home.bat`**, and do that before uninstalling ChipOS.
+
+Other optional scripts:
+
+- `android-tv-disable-ads.bat` / `android-tv-restore-ads.bat`: turn Sony's Samba, promotions and
+  Sony Select services off and on again.
+- `android-tv-faster.bat`: halve the TV's animation times (`android-tv-faster.bat normal` to undo).
+- `android-tv-diagnose.bat`: write details about the TV to `tv-info.txt` for bug reports. Read it
+  before sharing it.
+
 ## Using it
 
 - **Hold Select** (or press the remote's **menu** button) on any app: open, app info, hide from All
@@ -130,11 +169,13 @@ To uninstall completely: `adb uninstall app.chipos.launcher`.
 | --- | --- |
 | Default dock apps | `app/src/main/java/app/chipos/launcher/data/DockConfig.kt` (package names; find them with `adb shell pm list packages`) |
 | Bundled wallpapers | JPG/PNG/WebP files (ideally 1920x1080) in `app/src/main/assets/wallpapers/` |
-| Regenerate bundled wallpapers | `python tools/generate_wallpapers.py` |
+| Add generated landscape wallpapers | `python tools/generate_wallpapers.py` |
 | Regenerate icon and banner | `python tools/generate_icons.py` |
 
-The bundled wallpapers are generated procedurally by `tools/generate_wallpapers.py`, so they carry
-no third-party copyright. They are stylised landscapes, not photographs.
+The one bundled wallpaper is a reproduction of Hokusai's *The Great Wave off Kanagawa*. The licence
+of this particular image file is **unknown**: see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The landscapes that
+`tools/generate_wallpapers.py` draws from code carry no third-party copyright.
 
 ## Project layout
 
@@ -147,9 +188,9 @@ app/src/main/java/app/chipos/launcher/
   data/                    Dock, hidden/recent apps, prefs, weather, wallpapers, now playing, system actions
   ui/                      Compose UI: home, dock, All apps, settings pages, player, ambient screen
 app/src/main/assets/wallpapers/   Bundled wallpapers
-scripts/                   Windows helpers (install, permissions, Home button, wallpapers, Spotify)
+scripts/                   Windows helpers (install, permissions, Home button, wallpapers, Spotify, Android TV)
 tools/                     Python generators for wallpapers and icons
-.github/workflows/         CI: build on push, attach an APK to tagged releases
+.github/workflows/         CI: build and lint, attach an APK to tagged releases
 ```
 
 Stack: Kotlin, Jetpack Compose (foundation only, no Material), AGP 8.5, minSdk 28.
@@ -168,6 +209,8 @@ and Accessibility service described above.
 
 - **Home button:** see [the top of this page](#read-this-first-the-home-button). Amazon's launcher
   cannot be removed without root, and there is a delay of about 5 seconds.
+- **Android TV** support has had less use than Fire TV. `android-tv-set-home.bat` handles only the
+  `com.google.android.tvlauncher` home screen, not the newer Google TV one.
 - **Fire OS updates** may switch the Accessibility service off. Run `scripts\enable-home-button.bat` again.
 - **Less tested:** opening at boot, the own-wallpapers folder, and the Free memory button.
 - **Voice (Alexa) and recommendations** are not part of ChipOS.
@@ -185,7 +228,7 @@ and Accessibility service described above.
 ## Credits and disclaimer
 
 Weather data by [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0). The Inter typeface is bundled
-under the SIL Open Font License (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+under the SIL Open Font License. The wallpaper's licence is not established (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 ChipOS is an independent hobby project. It is not affiliated with or endorsed by Amazon, Apple, or any
 streaming service whose app can be placed in the dock. All product names and trademarks belong to
