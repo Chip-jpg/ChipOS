@@ -114,6 +114,7 @@ internal fun WifiPage() {
             when (val d = dialog) {
                 is WifiDialog.Password -> GlassDialog(
                     title = d.network.ssid,
+                    translateTitle = false,
                     message = "Enter the Wi-Fi password.",
                     onDismiss = { dialog = null; password = "" },
                 ) { first ->
@@ -145,6 +146,7 @@ internal fun WifiPage() {
 
                 is WifiDialog.Current -> GlassDialog(
                     title = d.ssid ?: "Connected",
+                    translateTitle = d.ssid == null,
                     message = (d.ip?.let { "IP address $it. " } ?: "") +
                         "Forgetting a network means you need its password to join it again.",
                     onDismiss = { dialog = null },
@@ -242,11 +244,12 @@ internal fun WifiPage() {
                 val isCurrent = network.ssid == currentSsid
                 GlassRow(
                     title = network.ssid,
+                    translateTitle = false,
                     subtitle = buildString {
-                        append(network.security.label)
+                        append(Strings.t(network.security.label))
                         append("  ·  ")
-                        append(WifiTools.signalLabel(network.bars))
-                        if (network.saved) append("  ·  Saved")
+                        append(Strings.t(WifiTools.signalLabel(network.bars)))
+                        if (network.saved) append(Strings.t("  ·  Saved"))
                     },
                     value = if (isCurrent) "Connected" else "",
                     onClick = {

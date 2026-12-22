@@ -200,6 +200,7 @@ fun AppTile(
 
             GlassText(
                 text = label,
+                translate = false,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,

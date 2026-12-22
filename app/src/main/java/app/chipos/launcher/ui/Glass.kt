@@ -298,6 +298,8 @@ fun GlassText(
     letterSpacing: TextUnit = TextUnit.Unspecified,
     textAlign: TextAlign = TextAlign.Start,
     maxLines: Int = 1,
+    // False for names that come from apps, networks, devices or songs: those are shown as they are.
+    translate: Boolean = true,
 ) {
     // The style is rebuilt only when one of its inputs changes, not on every recomposition.
     val style = remember(color, fontSize, fontWeight, letterSpacing, textAlign) {
@@ -311,7 +313,7 @@ fun GlassText(
         )
     }
     BasicText(
-        text = Strings.t(text),
+        text = if (translate) Strings.t(text) else text,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,

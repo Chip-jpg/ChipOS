@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.chipos.launcher.data.KeyState
+import app.chipos.launcher.data.Strings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
@@ -142,7 +143,8 @@ internal fun SettingsSheet(
 @Composable
 internal fun SectionTitle(text: String) {
     GlassText(
-        text = text.uppercase(),
+        text = Strings.t(text).uppercase(Strings.locale),
+        translate = false,
         fontSize = 14.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 2.sp,
@@ -165,6 +167,7 @@ internal fun GlassRow(
     toggle: Boolean? = null,
     trailing: (@Composable (ink: Color) -> Unit)? = null,
     compact: Boolean = false,
+    translateTitle: Boolean = true,
 ) {
     var focused by remember { mutableStateOf(false) }
     // Replaced when focus is lost, which clears a press whose key-up went to another element
@@ -201,7 +204,7 @@ internal fun GlassRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            GlassText(title, fontSize = if (compact) 19.sp else 21.sp, fontWeight = FontWeight.Bold, color = ink)
+            GlassText(title, fontSize = if (compact) 19.sp else 21.sp, fontWeight = FontWeight.Bold, color = ink, translate = translateTitle)
             if (subtitle != null) {
                 GlassText(
                     text = subtitle,
@@ -260,6 +263,7 @@ internal fun GlassDialog(
     title: String,
     message: String? = null,
     onDismiss: () -> Unit,
+    translateTitle: Boolean = true,
     content: @Composable ColumnScope.(first: FocusRequester) -> Unit,
 ) {
     BackHandler(onBack = onDismiss)
@@ -298,7 +302,7 @@ internal fun GlassDialog(
                 .padding(horizontal = 32.dp, vertical = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            GlassText(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+            GlassText(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 2, translate = translateTitle)
             if (message != null) {
                 GlassText(
                     text = message,

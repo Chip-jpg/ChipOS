@@ -35,6 +35,7 @@ internal fun AppOptionsDialog(entry: AppEntry, onDismiss: () -> Unit) {
 
     GlassDialog(
         title = entry.label,
+        translateTitle = false,
         onDismiss = onDismiss,
     ) { first ->
         OptionRow(

@@ -54,6 +54,7 @@ internal fun AppsPage(apps: List<AppEntry>) {
         items(visible, key = { it.entry.packageName }) { app ->
             GlassRow(
                 title = app.entry.label,
+                    translateTitle = false,
                 subtitle = app.entry.packageName,
                 value = "Options",
                 onClick = { selected = app.entry },

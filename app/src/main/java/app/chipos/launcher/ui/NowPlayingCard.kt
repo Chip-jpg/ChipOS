@@ -91,10 +91,11 @@ private fun PlayerCard(track: NowPlaying.Track, resumed: Boolean, onExpand: () -
         AlbumArt(track = track, size = 76.dp, radius = 16.dp, onClick = onExpand)
 
         Column(Modifier.weight(1f)) {
-            GlassText(track.title, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            GlassText(track.title, fontSize = 17.sp, fontWeight = FontWeight.Bold, translate = false)
             if (track.artist.isNotBlank()) {
                 GlassText(
                     text = track.artist,
+                    translate = false,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White.copy(alpha = 0.85f),

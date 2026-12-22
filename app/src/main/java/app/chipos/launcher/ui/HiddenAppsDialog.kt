@@ -19,6 +19,7 @@ internal fun HiddenAppsDialog(apps: List<AppEntry>, onDismiss: () -> Unit) {
             val label = apps.firstOrNull { it.packageName == pkg }?.label ?: pkg
             GlassRow(
                 title = label,
+                translateTitle = false,
                 subtitle = "Show again",
                 compact = true,
                 onClick = { HiddenApps.show(pkg) },

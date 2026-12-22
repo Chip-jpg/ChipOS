@@ -55,10 +55,11 @@ internal fun ExpandedPlayer(
                     ) {
                         AlbumArt(track = track, size = artSize, radius = 28.dp, onClick = onCollapse)
                         Column(Modifier.widthIn(max = 380.dp)) {
-                            GlassText(track.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                            GlassText(track.title, fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 2, translate = false)
                             if (track.artist.isNotBlank()) {
                                 GlassText(
                                     text = track.artist,
+                                    translate = false,
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color.White.copy(alpha = 0.85f),

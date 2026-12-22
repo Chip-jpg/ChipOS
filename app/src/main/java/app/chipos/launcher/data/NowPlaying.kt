@@ -139,7 +139,11 @@ object NowPlaying {
         val metadata = controller.metadata ?: return null
         val state = controller.playbackState ?: return null
         val playing = state.state == PlaybackState.STATE_PLAYING || state.state == PlaybackState.STATE_BUFFERING
-        if (!playing && state.state != PlaybackState.STATE_PAUSED) return null
+        if (!playing && state.state != PlaybackState.STATE_PAUSED) {
+            // Stopped: a later pause starts a new two minutes, not the old one.
+            pausedSince.remove(controller.packageName)
+            return null
+        }
 
         val now = SystemClock.elapsedRealtime()
         if (playing) {

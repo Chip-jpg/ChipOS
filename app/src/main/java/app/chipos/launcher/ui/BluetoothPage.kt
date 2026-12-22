@@ -120,6 +120,7 @@ internal fun BluetoothPage() {
             if (device != null) {
                 GlassDialog(
                     title = BluetoothTools.displayName(device),
+                    translateTitle = false,
                     message = "Unpairing removes this device. To use it again, put it in pairing mode and pair it again.",
                     onDismiss = { selected = null },
                 ) { first ->
@@ -182,6 +183,7 @@ internal fun BluetoothPage() {
             items(paired, key = { it.address }) { device ->
                 GlassRow(
                     title = BluetoothTools.displayName(device),
+                    translateTitle = false,
                     subtitle = "Paired",
                     value = "Options",
                     onClick = { selected = device },
@@ -200,6 +202,7 @@ internal fun BluetoothPage() {
             items(found, key = { it.address }) { device ->
                 GlassRow(
                     title = BluetoothTools.displayName(device),
+                    translateTitle = false,
                     subtitle = "Select to pair",
                     value = "Pair",
                     onClick = {
