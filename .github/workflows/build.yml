@@ -11,6 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Test the Home button script
+        run: sh tools/test_home_button.sh
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
