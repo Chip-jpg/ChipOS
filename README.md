@@ -80,7 +80,8 @@ version). In PowerShell: `$env:JAVA_HOME = "C:\path\to\jdk-21"`.
 ## Install on your Fire TV
 
 On the Fire TV: **Settings > My Fire TV > About**, click the device name 7 times, then
-**Developer Options > ADB debugging: On**. Note the IP address under About > Network.
+**Developer Options > ADB debugging: On**. Note the IP address under About > Network. When you are
+done, [turn it off again](#last-step-turn-adb-debugging-off).
 
 ```
 adb connect <FIRE-TV-IP>:5555
@@ -106,7 +107,25 @@ only sees which app's window opened, never your screen. Undo with `scripts\disab
 You may need to run it again after reinstalling ChipOS. ChipOS also tries to open itself when the
 stick finishes booting; Fire OS may or may not allow that on your version.
 
-To uninstall completely: `adb uninstall app.chipos.launcher`.
+### Last step: turn ADB debugging off
+
+While ADB debugging is on, the Fire TV accepts connections from your network, and any computer you
+have already allowed keeps full control of it. Once you have run every script you want (also the
+optional music, Spotify and wallpaper ones under [Using it](#using-it)):
+
+1. On the computer: `adb disconnect <FIRE-TV-IP>:5555`
+2. On the Fire TV: **Settings > My Fire TV > Developer Options > ADB debugging: Off**
+
+ChipOS does not need it to stay on: the permissions, the music listener and the Home button service
+keep working. To update ChipOS or run any of the scripts later, turn it on again, run `adb connect`
+as above, and finish with these two steps.
+
+### Uninstall
+
+1. Turn ADB debugging on again and connect as above.
+2. Run `adb uninstall app.chipos.launcher`.
+3. [Turn ADB debugging off](#last-step-turn-adb-debugging-off). Do this too if you uninstalled ChipOS
+   from the Fire TV itself.
 
 ## Using it
 
