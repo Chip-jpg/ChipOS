@@ -66,13 +66,20 @@ from the app list when you want it.
 
 1. Open the project in Android Studio and let Gradle sync (accept the install of
    **Android SDK Platform 34**), or build from a terminal.
-2. Build the **release** variant (much faster than debug, because Compose is slow in debug):
-   - Windows PowerShell: `.\gradlew.bat assembleRelease`
-   - macOS/Linux: `./gradlew assembleRelease`
-3. The APK is at `app/build/outputs/apk/release/app-release.apk`. It is signed with the debug key so
-   it installs directly. This project is for sideloading, not the Play Store.
+2. Build the **debug** variant, which needs no setup:
+   - Windows PowerShell: `.\gradlew.bat assembleDebug`
+   - macOS/Linux: `./gradlew assembleDebug`
+3. The APK is at `app/build/outputs/apk/debug/app-debug.apk`. This project is for sideloading, not
+   the Play Store.
 
-Pre-built APKs are attached to GitHub Releases when a version is tagged.
+The **release** variant (`assembleRelease`) runs much faster, because Compose is slow in debug, but it
+must be signed with a private key and stops with an error if there is none. To use a key of your own,
+see [docs/release-signing.md](docs/release-signing.md).
+
+Pre-built APKs are attached to GitHub Releases when a version is tagged. Releases after v0.1.0 are
+signed with ChipOS's own private key; its certificate SHA-256 will be listed here with the first one.
+v0.1.0 used an Android debug key, so to move from it **uninstall ChipOS once** with
+`adb uninstall app.chipos.launcher` (this erases its settings). Later releases then install over it.
 
 If Gradle complains about the Java version, use JDK 17 or 21 (JDK 25 is too new for this Gradle
 version). In PowerShell: `$env:JAVA_HOME = "C:\path\to\jdk-21"`.
@@ -90,8 +97,9 @@ scripts\install.bat
 
 `install.bat` installs the APK, grants two optional permissions (location, so Wi-Fi and Bluetooth
 scans return results, and secure settings, for the animation speed option; ChipOS never reads your
-location), enables the music listener and starts ChipOS. To update later:
-`adb install -r app\build\outputs\apk\release\app-release.apk`.
+location), enables the music listener and starts ChipOS. It picks a release APK you built before a
+debug one; to install another file, run `scripts\install.bat path\to\app.apk`. To update later:
+`adb install -r path\to\app.apk`.
 
 ChipOS now appears in your app list. Amazon's launcher is **still** the default, so nothing is lost
 if you do not like it.
@@ -198,7 +206,7 @@ and Accessibility service described above.
 
 ## Roadmap
 
-- Signed release builds and an in-app update check
+- An in-app update check
 - Make the Home-button delay shorter if a way is found that does not need root
 
 ## Credits and disclaimer

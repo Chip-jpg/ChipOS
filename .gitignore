@@ -9,3 +9,8 @@ build/
 .cxx/
 *.apk
 *.aab
+# Signing keys: never commit these (docs/release-signing.md)
+*.jks
+*.keystore
+*.p12
+*.pfx

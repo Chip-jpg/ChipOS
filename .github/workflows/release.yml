@@ -1,6 +1,7 @@
 name: Release
 
 # Push a tag like v0.2.0 to build the APK and attach it to a GitHub Release.
+# The signing key comes from the secrets of the "release" environment: see docs/release-signing.md.
 on:
   push:
     tags:
@@ -12,7 +13,24 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    environment: release
     steps:
+      - name: Check that the signing secrets exist
+        env:
+          CHIPOS_KEYSTORE_BASE64: ${{ secrets.CHIPOS_KEYSTORE_BASE64 }}
+          CHIPOS_KEYSTORE_PASSWORD: ${{ secrets.CHIPOS_KEYSTORE_PASSWORD }}
+          CHIPOS_KEY_ALIAS: ${{ secrets.CHIPOS_KEY_ALIAS }}
+          CHIPOS_KEY_PASSWORD: ${{ secrets.CHIPOS_KEY_PASSWORD }}
+        run: |
+          missing=""
+          for name in CHIPOS_KEYSTORE_BASE64 CHIPOS_KEYSTORE_PASSWORD CHIPOS_KEY_ALIAS CHIPOS_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secrets in the \"release\" environment:$missing. See docs/release-signing.md."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
@@ -28,8 +46,44 @@ jobs:
       - name: Make the wrapper executable
         run: chmod +x gradlew
 
+      - name: Unpack the signing key
+        env:
+          CHIPOS_KEYSTORE_BASE64: ${{ secrets.CHIPOS_KEYSTORE_BASE64 }}
+          CHIPOS_KEYSTORE_PASSWORD: ${{ secrets.CHIPOS_KEYSTORE_PASSWORD }}
+          CHIPOS_KEY_ALIAS: ${{ secrets.CHIPOS_KEY_ALIAS }}
+        run: |
+          umask 077
+          if ! base64 --decode <<< "$CHIPOS_KEYSTORE_BASE64" > "$RUNNER_TEMP/chipos-release.p12"; then
+            echo "::error::CHIPOS_KEYSTORE_BASE64 is not valid base64."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/chipos-release.p12" \
+            -storepass:env CHIPOS_KEYSTORE_PASSWORD -alias "$CHIPOS_KEY_ALIAS" > /dev/null 2>&1; then
+            echo "::error::Cannot open the keystore: check CHIPOS_KEYSTORE_BASE64, CHIPOS_KEYSTORE_PASSWORD and CHIPOS_KEY_ALIAS."
+            exit 1
+          fi
+
       - name: Build release APK
+        env:
+          CHIPOS_KEYSTORE_FILE: ${{ runner.temp }}/chipos-release.p12
+          CHIPOS_KEYSTORE_PASSWORD: ${{ secrets.CHIPOS_KEYSTORE_PASSWORD }}
+          CHIPOS_KEY_ALIAS: ${{ secrets.CHIPOS_KEY_ALIAS }}
+          CHIPOS_KEY_PASSWORD: ${{ secrets.CHIPOS_KEY_PASSWORD }}
         run: ./gradlew assembleRelease
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/chipos-release.p12"
+
+      - name: Check who signed the APK
+        run: |
+          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -n 1)"
+          certs="$("$build_tools/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk)"
+          if grep -qi "CN=Android Debug" <<< "$certs"; then
+            echo "::error::The APK is signed with an Android debug key."
+            exit 1
+          fi
+          grep -o "certificate SHA-256 digest: .*" <<< "$certs"
 
       - name: Rename the APK
         run: cp app/build/outputs/apk/release/app-release.apk ChipOS-${{ github.ref_name }}.apk
