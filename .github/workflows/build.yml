@@ -24,11 +24,42 @@ jobs:
       - name: Make the wrapper executable
         run: chmod +x gradlew
 
+      - name: Build debug APK (no signing key needed)
+        run: ./gradlew assembleDebug
+
+      - name: Check that a release build without a key fails
+        run: |
+          if ./gradlew assembleRelease > no-key.log 2>&1; then
+            echo "::error::assembleRelease succeeded without a signing key"
+            exit 1
+          fi
+          cat no-key.log
+          grep -q "Release builds need the private signing key" no-key.log
+          grep -q "CHIPOS_KEYSTORE_FILE is not set" no-key.log
+
+      # This workflow also runs for pull requests, so it never gets the real key. A key made here and
+      # thrown away with the runner still lets it build and shrink the release variant.
+      - name: Create a temporary signing key
+        run: |
+          CHIPOS_KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$CHIPOS_KEYSTORE_PASSWORD"
+          export CHIPOS_KEYSTORE_PASSWORD
+          keytool -genkeypair -storetype PKCS12 -keystore "$RUNNER_TEMP/temporary.p12" \
+            -storepass:env CHIPOS_KEYSTORE_PASSWORD -alias temporary -keyalg RSA -keysize 2048 \
+            -validity 30 -dname "CN=ChipOS TEST BUILD - temporary key"
+          {
+            echo "CHIPOS_KEYSTORE_FILE=$RUNNER_TEMP/temporary.p12"
+            echo "CHIPOS_KEYSTORE_PASSWORD=$CHIPOS_KEYSTORE_PASSWORD"
+            echo "CHIPOS_KEY_ALIAS=temporary"
+            echo "CHIPOS_KEY_PASSWORD=$CHIPOS_KEYSTORE_PASSWORD"
+          } >> "$GITHUB_ENV"
+
       - name: Build release APK
         run: ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: chipos-release-apk
+          # For testing only: every run signs with a different key, so it never updates an installed ChipOS.
+          name: chipos-TEST-BUILD-temporary-key
           path: app/build/outputs/apk/release/app-release.apk
