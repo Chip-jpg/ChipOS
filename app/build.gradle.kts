@@ -3,6 +3,23 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Release builds are signed only with the private key given in these environment variables, never
+// with the debug key. Debug builds need none of them. See docs/release-signing.md.
+val releaseKey = listOf(
+    "CHIPOS_KEYSTORE_FILE",
+    "CHIPOS_KEYSTORE_PASSWORD",
+    "CHIPOS_KEY_ALIAS",
+    "CHIPOS_KEY_PASSWORD",
+).associateWith { providers.environmentVariable(it).getOrElse("") }
+
+val releaseKeyProblems = buildList {
+    releaseKey.filterValues { it.isBlank() }.keys.forEach { add("$it is not set") }
+    val path = releaseKey.getValue("CHIPOS_KEYSTORE_FILE")
+    if (path.isNotBlank() && !rootProject.file(path).isFile) {
+        add("CHIPOS_KEYSTORE_FILE points to a file that does not exist: $path")
+    }
+}
+
 android {
     namespace = "app.chipos.launcher"
     compileSdk = 34
@@ -18,11 +35,22 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (releaseKeyProblems.isEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(releaseKey.getValue("CHIPOS_KEYSTORE_FILE"))
+                storePassword = releaseKey.getValue("CHIPOS_KEYSTORE_PASSWORD")
+                keyAlias = releaseKey.getValue("CHIPOS_KEY_ALIAS")
+                keyPassword = releaseKey.getValue("CHIPOS_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Signed with the debug key so the release APK installs straight away (sideloading only).
             // Release builds are much faster than debug builds: Compose is slow in debug.
-            signingConfig = signingConfigs.getByName("debug")
+            // Null without a key; checkReleaseKey below then stops the build.
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -58,6 +86,28 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+    }
+}
+
+// Without a signing config Gradle would quietly produce app-release-unsigned.apk, so stop instead.
+val checkReleaseKey by tasks.registering {
+    description = "Fails if the private release signing key is not configured."
+    val problems = releaseKeyProblems
+    doLast {
+        if (problems.isNotEmpty()) {
+            throw GradleException(
+                "Release builds need the private signing key:\n" +
+                    problems.joinToString("\n") { "  - $it" } +
+                    "\nSee docs/release-signing.md. To build without a key, use assembleDebug.",
+            )
+        }
+    }
+}
+tasks.configureEach {
+    when (name) {
+        "packageRelease", "packageReleaseBundle", "assembleRelease", "bundleRelease" -> dependsOn(checkReleaseKey)
+        // Not a dependency, so checks that only compile release still work. Just fail early, before R8.
+        "preReleaseBuild" -> mustRunAfter(checkReleaseKey)
     }
 }
 

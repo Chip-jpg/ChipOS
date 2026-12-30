@@ -6,13 +6,14 @@ rem
 rem Prefer the RELEASE build: it is much faster than debug. In Android Studio:
 rem   Build ^> Generate App Bundles or APKs ^> Generate APKs ^> choose "release"
 rem or from a terminal:  .\gradlew.bat assembleRelease  (PowerShell)
+rem A release build needs your own signing key: see docs\release-signing.md. Without one, use assembleDebug.
 set APK=%~1
 if "%APK%"=="" set APK=app\build\outputs\apk\release\app-release.apk
 if not exist "%APK%" set APK=app\build\outputs\apk\debug\app-debug.apk
 
 if not exist "%APK%" (
   echo APK not found: %APK%
-  echo Build it first:  .\gradlew.bat assembleRelease  (PowerShell)
+  echo Build it first:  .\gradlew.bat assembleDebug  (PowerShell)
   pause
   exit /b 1
 )
@@ -21,7 +22,9 @@ echo Installing %APK%
 adb install -r "%APK%"
 if errorlevel 1 (
   echo Install failed. Check "adb devices" shows your Fire TV as "device".
-  echo If it says the signature does not match, uninstall the old ChipOS first:  adb uninstall app.chipos.launcher
+  echo If it says the signature does not match, this APK was signed with a different key than the installed one.
+  echo That is expected once, when replacing v0.1.0 or a build of your own. Otherwise, check where the APK came from.
+  echo To replace it, uninstall the old ChipOS first, which erases its settings:  adb uninstall app.chipos.launcher
   pause
   exit /b 1
 )

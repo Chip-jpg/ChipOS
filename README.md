@@ -66,13 +66,20 @@ from the app list when you want it.
 
 1. Open the project in Android Studio and let Gradle sync (accept the install of
    **Android SDK Platform 34**), or build from a terminal.
-2. Build the **release** variant (much faster than debug, because Compose is slow in debug):
-   - Windows PowerShell: `.\gradlew.bat assembleRelease`
-   - macOS/Linux: `./gradlew assembleRelease`
-3. The APK is at `app/build/outputs/apk/release/app-release.apk`. It is signed with the debug key so
-   it installs directly. This project is for sideloading, not the Play Store.
+2. Build the **debug** variant, which needs no setup:
+   - Windows PowerShell: `.\gradlew.bat assembleDebug`
+   - macOS/Linux: `./gradlew assembleDebug`
+3. The APK is at `app/build/outputs/apk/debug/app-debug.apk`. This project is for sideloading, not
+   the Play Store.
 
-Pre-built APKs are attached to GitHub Releases when a version is tagged.
+The **release** variant (`assembleRelease`) runs much faster, because Compose is slow in debug, but it
+must be signed with a private key and stops with an error if there is none. To use a key of your own,
+see [docs/release-signing.md](docs/release-signing.md).
+
+Pre-built APKs are attached to GitHub Releases when a version is tagged. Releases after v0.1.0 are
+signed with ChipOS's own private key; its certificate SHA-256 will be listed here with the first one.
+v0.1.0 used an Android debug key, so to move from it **uninstall ChipOS once** with
+`adb uninstall app.chipos.launcher` (this erases its settings). Later releases then install over it.
 
 If Gradle complains about the Java version, use JDK 17 or 21 (JDK 25 is too new for this Gradle
 version). In PowerShell: `$env:JAVA_HOME = "C:\path\to\jdk-21"`.
@@ -80,7 +87,8 @@ version). In PowerShell: `$env:JAVA_HOME = "C:\path\to\jdk-21"`.
 ## Install on your Fire TV
 
 On the Fire TV: **Settings > My Fire TV > About**, click the device name 7 times, then
-**Developer Options > ADB debugging: On**. Note the IP address under About > Network.
+**Developer Options > ADB debugging: On**. Note the IP address under About > Network. When you are
+done, [turn it off again](#last-step-turn-adb-debugging-off).
 
 ```
 adb connect <FIRE-TV-IP>:5555
@@ -89,8 +97,9 @@ scripts\install.bat
 
 `install.bat` installs the APK, grants two optional permissions (location, so Wi-Fi and Bluetooth
 scans return results, and secure settings, for the animation speed option; ChipOS never reads your
-location), enables the music listener and starts ChipOS. To update later:
-`adb install -r app\build\outputs\apk\release\app-release.apk`.
+location), enables the music listener and starts ChipOS. It picks a release APK you built before a
+debug one; to install another file, run `scripts\install.bat path\to\app.apk`. To update later:
+`adb install -r path\to\app.apk`.
 
 ChipOS now appears in your app list. Amazon's launcher is **still** the default, so nothing is lost
 if you do not like it.
@@ -106,7 +115,25 @@ only sees which app's window opened, never your screen. Undo with `scripts\disab
 You may need to run it again after reinstalling ChipOS. ChipOS also tries to open itself when the
 stick finishes booting; Fire OS may or may not allow that on your version.
 
-To uninstall completely: `adb uninstall app.chipos.launcher`.
+### Last step: turn ADB debugging off
+
+While ADB debugging is on, the Fire TV accepts connections from your network, and any computer you
+have already allowed keeps full control of it. Once you have run every script you want (also the
+optional music, Spotify and wallpaper ones under [Using it](#using-it)):
+
+1. On the computer: `adb disconnect <FIRE-TV-IP>:5555`
+2. On the Fire TV: **Settings > My Fire TV > Developer Options > ADB debugging: Off**
+
+ChipOS does not need it to stay on: the permissions, the music listener and the Home button service
+keep working. To update ChipOS or run any of the scripts later, turn it on again, run `adb connect`
+as above, and finish with these two steps.
+
+### Uninstall
+
+1. Turn ADB debugging on again and connect as above.
+2. Run `adb uninstall app.chipos.launcher`.
+3. [Turn ADB debugging off](#last-step-turn-adb-debugging-off). Do this too if you uninstalled ChipOS
+   from the Fire TV itself.
 
 ## Using it
 
@@ -179,7 +206,7 @@ and Accessibility service described above.
 
 ## Roadmap
 
-- Signed release builds and an in-app update check
+- An in-app update check
 - Make the Home-button delay shorter if a way is found that does not need root
 
 ## Credits and disclaimer
